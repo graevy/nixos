@@ -37,6 +37,7 @@
     inetutils
     arp-scan-rs
     tmux
+    networkmanagerapplet
     mosh
     iw
     aircrack-ng
@@ -79,7 +80,6 @@
     qemu
 
     syncthing
-    keepassxc
 
     vulkan-loader
     vulkan-tools
