@@ -42,6 +42,9 @@
 	 # if i ever bother to switch to unstables
 	 config = {
 		allowUnfree = true;
+      permittedInsecurePackages = [
+        "NetworkManager-fortisslvpn-gnome-1.4.0"
+      ];
 	 };
 	 # overlays = [
 		# # https://github.com/NixOS/nixpkgs/issues/371837
@@ -88,6 +91,7 @@
 	 hostName = "${vars.hostName}";
 	 networkmanager.enable = true;
 	 firewall.enable = false;
+    networkmanager.plugins = [ pkgs.networkmanager-fortisslvpn ];
   };
 
   environment = {
