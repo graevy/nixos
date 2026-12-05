@@ -6,6 +6,7 @@ in
   home.stateVersion = "${vars.homeManagerVersion}";
 
   xdg = {
+    autostart.enable = true;
     mimeApps = {
       enable = true;
       defaultApplications = {
@@ -82,33 +83,64 @@ in
 			email = "${vars.gitEmail}";
 		};
     };
+    firefox = {
+      enable = true;
+      nativeMessagingHosts = [ pkgs.keepassxc ];
+    };
     keepassxc = {
       enable = true;
-      browserIntegration.firefox = true;
+      # doesn't seem to work. writes a file successfully, options don't seem to do anything
+		#     settings = {
+		#       browser.enabled = true;
+		#       gui.applicationTheme = "dark";
+		# };
+    };
+    versioning = {
+      type = "simple";
+      params = {
+        keep = "10";
+        cleanoutDays = "0";
+      };
     };
   };
 
   services = {
     syncthing = {
       enable = true;
+      # guiCredentials = {
+      #   username = "${vars.me}";
+      #   passwordFile = ;
+      # };
       # override *WebUI* devices/folders
       overrideDevices = true;
       overrideFolders = true;
       settings = {
         devices = {
 		    "home" = { id = "TAJOPPQ-M4CXQQL-MCCN7D4-Q3LEBTI-MXPFKEC-EQL2I6C-YC2A2MD-2KRB7QD"; };
+          "x13" = { id = "NA6KKYS-P6LV53X-I5QRQB7-WQUHIZD-N4CEWOF-Z5VOPT7-JA2YKLI-U3FZ7A6" };
+          "very" = { id = "HN7JQZO-HY4SYNO-F5ZOIZI-5EBCBSR-BFHTOFX-RSVX5RV-LVWUCYR-RQYJRAX" };
           "baby" = { id = "QA46X3F-UHHIGX3-4H4KG5Y-ULQBBKL-4VRDYUF-KRX26YZ-AMXCO3F-NYJSXQO"; };
-          "kob" = { id = ""; };
+          # "kob" = { id = ""; };
         };
         folders = {
-          "j0z43-s5odd" = {
+          "crypt-cipher" = {
+            path = "${vars.homeDir}/crypt.cipher";
+            devices = [ "home" "baby" "x13" "very" ];
+            ignorePerms = false;
+          };
+          "music" = {
             path = "${vars.homeDir}/Music";
-            devices = [ "home" "baby" ];
+            devices = [ "home" "baby" "x13" "very" ];
             ignorePerms = false;  # "don't sync file perms by default"
           };
-          "books-42069" = {
+          "books" = {
             path = "${vars.homeDir}/Documents/books";
-            devices = [ "home" "baby" "kob" ];
+            devices = [ "home" "baby" "x13" "very" "kob" ];
+            ignorePerms = false;
+          };
+          "misc" = {
+            path = "${vars.homeDir}/sync";
+            devices = [ "home" "baby" "x13" "very" "kob" ];
             ignorePerms = false;
           };
         };
@@ -195,6 +227,7 @@ in
 		"d ${vars.homeDir}/Music 0755 ${vars.me} users"
 		"d ${vars.homeDir}/Pictures 0755 ${vars.me} users"
 		"d ${vars.homeDir}/crypt.cipher 0755 ${vars.me} users"
+		"d ${vars.homeDir}/sync 0755 ${vars.me} users"
 
       "L %h/torrents - - - - %h/.local/share/transmission/torrents"
       "L %h/lutris - - - - %h/.local/share/lutris/games"
