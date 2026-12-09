@@ -146,6 +146,7 @@
     mupdf
     # anki # flash cards
     discord
+    teams-for-linux
     slack
     element-desktop
     telegram-desktop
@@ -213,6 +214,7 @@
     javascript-typescript-langserver
 
     # ai
+    claude-code
     #llm
 
     # games
