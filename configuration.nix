@@ -42,9 +42,7 @@
     # if i ever bother to switch to unstables
     config = {
       allowUnfree = true;
-      permittedInsecurePackages = [
-        "NetworkManager-fortisslvpn-gnome-1.4.0"
-      ];
+      permittedInsecurePackages = [];
     };
     # overlays = [
     #   # https://github.com/NixOS/nixpkgs/issues/371837
@@ -91,7 +89,7 @@
     hostName = "${vars.hostName}";
     networkmanager.enable = true;
     firewall.enable = false;
-    networkmanager.plugins = [ pkgs.networkmanager-fortisslvpn ];
+    networkmanager.plugins = [ pkgs.networkmanager-openconnect ];
   };
 
   environment = {
@@ -165,7 +163,7 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
     };
-
+    fuse.userAllowOther = true;
   };
 
   services = {
