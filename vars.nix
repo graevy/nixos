@@ -5,7 +5,7 @@
   me = "io";
   homeDir = "/home/io";
   hostName = "x13";
-  gitName = "avery";
-  gitEmail = "avry@pm.me";
+  gitName = "io";
+  gitEmail = "git@hakr.io";
 }
 
