@@ -3,7 +3,12 @@ let
   vars = import ./vars.nix;
 in
 {
-  home.stateVersion = "${vars.homeManagerVersion}";
+  home = {
+    stateVersion = "${vars.homeManagerVersion}";
+    sessionVariables = {
+      CLAUDE_CONFIG_DIR = "${vars.homeDir}/crypt/claude";
+    };
+  };
 
   xdg = {
     autostart.enable = true;
@@ -95,13 +100,6 @@ in
 		#       gui.applicationTheme = "dark";
 		# };
     };
-    versioning = {
-      type = "simple";
-      params = {
-        keep = "10";
-        cleanoutDays = "0";
-      };
-    };
   };
 
   services = {
@@ -117,8 +115,8 @@ in
       settings = {
         devices = {
 		    "home" = { id = "TAJOPPQ-M4CXQQL-MCCN7D4-Q3LEBTI-MXPFKEC-EQL2I6C-YC2A2MD-2KRB7QD"; };
-          "x13" = { id = "NA6KKYS-P6LV53X-I5QRQB7-WQUHIZD-N4CEWOF-Z5VOPT7-JA2YKLI-U3FZ7A6" };
-          "very" = { id = "HN7JQZO-HY4SYNO-F5ZOIZI-5EBCBSR-BFHTOFX-RSVX5RV-LVWUCYR-RQYJRAX" };
+          "x13" = { id = "NA6KKYS-P6LV53X-I5QRQB7-WQUHIZD-N4CEWOF-Z5VOPT7-JA2YKLI-U3FZ7A6"; };
+          "very" = { id = "HN7JQZO-HY4SYNO-F5ZOIZI-5EBCBSR-BFHTOFX-RSVX5RV-LVWUCYR-RQYJRAX"; };
           "baby" = { id = "QA46X3F-UHHIGX3-4H4KG5Y-ULQBBKL-4VRDYUF-KRX26YZ-AMXCO3F-NYJSXQO"; };
           # "kob" = { id = ""; };
         };
@@ -135,13 +133,20 @@ in
           };
           "books" = {
             path = "${vars.homeDir}/Documents/books";
-            devices = [ "home" "baby" "x13" "very" "kob" ];
+            devices = [ "home" "baby" "x13" "very" ];
             ignorePerms = false;
           };
           "misc" = {
             path = "${vars.homeDir}/sync";
-            devices = [ "home" "baby" "x13" "very" "kob" ];
+            devices = [ "home" "baby" "x13" "very" ];
             ignorePerms = false;
+            versioning = {
+              type = "simple";
+              params = {
+                keep = "10";
+                cleanoutDays = "0";
+              };
+            };
           };
         };
       };
@@ -236,6 +241,10 @@ in
       "L %h/.kube - - - - %h/crypt/kube"
       "L %h/.talos - - - - %h/crypt/talos"
     ];
+
+    # i'm not sure if this is a good pattern generally, but
+	 # copying these into systemd mimics the behavior of configuration.nix environment.variables
+	 sessionVariables = config.home.sessionVariables;
   };
 }
 
