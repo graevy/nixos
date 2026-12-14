@@ -1,4 +1,4 @@
-{ lib, pkgs, config, ... }:
+{ lib, pkgs, config, osConfig, ... }:
 let
   vars = import ./vars.nix;
 in
@@ -7,6 +7,8 @@ in
     stateVersion = "${vars.homeManagerVersion}";
     sessionVariables = {
       CLAUDE_CONFIG_DIR = "${vars.homeDir}/crypt/claude";
+      # sops admin key (edit secrets/secrets.json); see configuration.nix sops block
+      SOPS_AGE_KEY_FILE = "${vars.homeDir}/crypt/sops/admin.txt";
     };
   };
 
@@ -59,26 +61,7 @@ in
     };
   };
 
-  # sops.secrets."gocryptfs-key" = {
-  #   sopsFile = ./secrets.yaml;
-  #   mode = "0400";
-  # };
-
-  # home.fileSystems = {
-  #   "${vars.homeDir}/test" = {
-  #     device = "${vars.homeDir}/test.encrypted";
-  #     fsType = "fuse.gocryptfs";
-  #     options = [
-  #       "rw"
-  #       "noatime"
-  #       "allow_other"
-  #       "exec"
-  #       "x-systemd.requires=graphical-session.target"
-  #       # TODO: better model for home-manager sops?
-  #       # "extpass=cat ${sops.secrets.gocryptfs-key.path}"
-  #     ];
-  #   };
-  # };
+  # gocryptfs ~/crypt mount: systemd.services.gocryptfs-crypt in configuration.nix
 
   programs = {
     git = {
@@ -106,10 +89,10 @@ in
   services = {
     syncthing = {
       enable = true;
-      # guiCredentials = {
-      #   username = "${vars.me}";
-      #   passwordFile = ;
-      # };
+      guiCredentials = {
+        username = "${vars.me}";
+        passwordFile = osConfig.sops.secrets.syncthing-gui-password.path; # sops, see configuration.nix
+      };
       # override *WebUI* devices/folders
       overrideDevices = true;
       overrideFolders = true;

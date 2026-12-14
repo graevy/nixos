@@ -61,16 +61,30 @@
   };
 
   # secrets manager, input from flake
+  # edit: `sops secrets/secrets.json` (SOPS_AGE_KEY_FILE -> ${vars.homeDir}/crypt/sops/admin.txt)
+  # recipients live in .sops.yaml; decrypted to /run/secrets/<name> at activation
   sops = {
     defaultSopsFile = ./secrets/secrets.json;
     defaultSopsFormat = "json";
 
-    # maybe wants a separate key eventually
-    age.keyFile = "${vars.homeDir}/.config/sops/age/keys.txt";
+    # encrypted secrets live in ./secrets (committed). at activation they're decrypted
+    # to /run/secrets/<name> (ramfs: never on disk, never in the nix store).
+    # reference them via config.sops.secrets.<name>.path, not the literal path.
+
+    # dedicated ML-KEM-768 + X25519 hybrid age key (root 0600), not the ed25519 ssh host key.
+    # must live outside ~/crypt: it decrypts gocryptfs-key, which is what mounts ~/crypt.
+    # backup copy: ${vars.homeDir}/crypt/sops/x13-host.txt
+    # reinstall => `install -m 600 <backup> /var/lib/sops-nix/key.txt` before switching
+    age.keyFile = "/var/lib/sops-nix/key.txt";
+    age.sshKeyPaths = [ ];
+    gnupg.sshKeyPaths = [ ];
 
     secrets = {
-      # TODO
-      # gocryptfs-key = { format = "json"; };
+      gocryptfs-key = { owner = vars.me; };
+      syncthing-gui-password = { owner = vars.me; };
+      # declarative login password; value must be a `mkpasswd -m yescrypt` hash.
+      # set it in secrets.json BEFORE enabling, or you lock yourself out
+      # "${vars.me}-password" = { neededForUsers = true; };
     };
     templates = {};
   };
@@ -122,8 +136,10 @@
       isNormalUser = true;
       extraGroups = [ "wheel" "networkmanager" "wireshark" "torrent" "docker" "libvirtd" ];
       # packages = with pkgs; [ ];
+      # hashedPasswordFile = config.sops.secrets."${vars.me}-password".path;
     };
   };
+  # users.mutableUsers = false;  # only alongside hashedPasswordFile above
 
   # virtualisation = {
   #   libvirtd.enable = true;
@@ -173,7 +189,7 @@
     upower.enable = true;   # so that apps can query power status. performance optimization for firefox
 
     # many of these are disabled via systemd.services.<service>.wantedBy below
-    openssh.enable = true;
+    openssh.enable = false; # no inbound ssh; client still works
     ollama.enable = false;
     # userspace-policing oom killer daemon sitting ahead of the kernelspace's
 
@@ -257,6 +273,31 @@
       headscale.wantedBy = lib.mkForce [ ];
       tor.wantedBy = lib.mkForce [ ];
       avahi.wantedBy = lib.mkForce [ ];
+
+      # ~/crypt.cipher -> ~/crypt, unlocked with the sops-decrypted passphrase.
+      # runs as ${vars.me}; allow_other (programs.fuse.userAllowOther) lets root in too
+      gocryptfs-crypt = {
+        description = "gocryptfs mount of ${vars.homeDir}/crypt";
+        wantedBy = [ "multi-user.target" ];
+        unitConfig.RequiresMountsFor = [ vars.homeDir ];
+        path = [ "/run/wrappers" ]; # setuid fusermount
+        serviceConfig = {
+          Type = "simple";
+          User = vars.me;
+          Group = "users";
+          ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p ${vars.homeDir}/crypt";
+          ExecStart = lib.concatStringsSep " " [
+            "${pkgs.gocryptfs}/bin/gocryptfs" "-fg" "-allow_other"
+            "-passfile" config.sops.secrets.gocryptfs-key.path
+            "${vars.homeDir}/crypt.cipher" "${vars.homeDir}/crypt"
+          ];
+          ExecStop = "/run/wrappers/bin/fusermount3 -u ${vars.homeDir}/crypt";
+          Restart = "on-failure";
+          RestartSec = 5;
+          # 10 = mountpoint not empty (already mounted), 12 = wrong password
+          RestartPreventExitStatus = [ 10 12 ];
+        };
+      };
 
       incrementTTL = {
         enable = true;
