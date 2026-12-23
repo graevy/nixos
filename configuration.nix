@@ -1,6 +1,8 @@
 { config, lib, pkgs, vars, ... }:
 {
   boot = {
+    binfmt.emulatedSystems = [ "aarch64-linux" ];
+    binfmt.preferStaticEmulators = true;
     loader = {
       systemd-boot.enable = true;
       efi = {
@@ -185,6 +187,7 @@
   services = {
 
     dbus.enable = true;     # likely doesn't need to be explicitly enabled because of sway
+    fwupd.enable = true;    # firmware updates
     libinput.enable = true; # touchpad support
     upower.enable = true;   # so that apps can query power status. performance optimization for firefox
 
@@ -192,6 +195,9 @@
     openssh.enable = false; # no inbound ssh; client still works
     ollama.enable = false;
     # userspace-policing oom killer daemon sitting ahead of the kernelspace's
+
+    # fingerprint daemon
+    fprintd.enable = true;
 
     # CUPS
     printing =  {
@@ -388,7 +394,12 @@
     };
   };
 
-  security.rtkit.enable = true;
+  security = {
+    rtkit.enable = true;
+    pam.services.swaylock = {};
+    polkit.enable = true;
+    soteria.enable = true;
+  };
 
   hardware = {
     graphics = {
