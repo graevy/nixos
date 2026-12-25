@@ -20,6 +20,7 @@
     gocryptfs
     fuse
     sops
+    keepassxc # contains polkit plumbing outside of the nixos service
 
     man-pages
     man-pages-posix
