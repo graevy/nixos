@@ -63,6 +63,10 @@ in
 
   # gocryptfs ~/crypt mount: systemd.services.gocryptfs-crypt in configuration.nix
 
+  services = {
+    polkit-gnome.enable = true;
+  };
+
   programs = {
     git = {
       enable = true;

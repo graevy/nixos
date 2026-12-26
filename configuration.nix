@@ -196,8 +196,11 @@
     ollama.enable = false;
     # userspace-policing oom killer daemon sitting ahead of the kernelspace's
 
-    # fingerprint daemon
-    fprintd.enable = true;
+    # fingerprint daemon, also pam
+    fprintd = {
+      enable = true;
+      enablePam = true;
+    };
 
     # CUPS
     printing =  {
@@ -398,7 +401,9 @@
     rtkit.enable = true;
     pam.services.swaylock = {};
     polkit.enable = true;
-    soteria.enable = true;
+    # if soteria ever does fingerprints properly
+    # soteria.enable = true;
+    pam.services.polkit-1.fprintAuth = true;
   };
 
   hardware = {
